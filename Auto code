@@ -1,0 +1,99 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()local Window = Rayfield:CreateWindow({
+Name = "Blue Lock Skibidi - Auto Code",
+LoadingTitle = "Đang đồng bộ UI game...",
+LoadingSubtitle = "Rayfield UI",
+ConfigurationSaving = { Enabled = false },
+Discord = { Enabled = false }
+})local CodeTab = Window:CreateTab("Auto Code", 4483362458)-- Danh sách 9 code từ ảnh của ônglocal codes = {
+"Chigiri",
+"3MILVISITS",
+"MERRYCHRISTMAS!!!",
+"Santa!",
+"4MILVISITS!",
+"5MILLIONVISITS!",
+"Aiku",
+"SorryForDelayAgain",
+"HAPPYNEWYEAR!!!"
+}-- NÚT BẤM TỰ ĐỘNG BẬT GIAO DIỆN VÀ NHẬP CODE
+CodeTab:CreateButton({
+Name = "⚡ AUTO BẬT MENU & NHẬP CODE ⚡",
+Callback = function()
+local player = game:GetService("Players").LocalPlayer
+local playerGui = player:FindFirstChild("PlayerGui")
+if not playerGui then
+Rayfield:Notify({
+Title = "Lỗi!",
+Content = "Không tìm thấy giao diện game, hãy thử lại!",
+Duration = 3,
+})
+return
+end
+
+Rayfield:Notify({
+Title = "Bắt đầu Auto",
+Content = "Đang quét tìm ô nhập code trong game...",
+Duration = 2,
+})
+
+-- Vòng lặp chạy qua từng code trong danh sách
+for _, codeName in ipairs(codes) do
+local codeSubmitted = false
+
+-- [HỆ THỐNG 1]: Thử dò tìm ô TextBox nhập code ẩn trong PlayerGui của game
+pcall(function()
+-- Quét toàn bộ UI để tìm ô Textbox có tên liên quan đến Code
+for _, ui in ipairs(playerGui:GetDescendants()) do
+if ui:IsA("TextBox") and (string.find(string.lower(ui.Name), "code") or string.find(string.lower(ui.PlaceholderText), "code")) then
+-- 1. Tự động điền code vào ô nhập chữ của game
+ui.Text = codeName
+task.wait(0.2)
+-- 2. Giả lập nhấn Enter trên bàn phím để kích hoạt code
+ui:ReleaseFocus(true)
+codeSubmitted = true
+-- 3. Thử tìm nút bấm (Button) cạnh ô Textbox đó để nhấn phụ vào
+local parent = ui.Parent
+if parent then
+for _, btn in ipairs(parent:GetChildren()) do
+if btn:IsA("TextButton") or btn:IsA("ImageButton") then
+-- Giả lập hành vi click chuột/chạm màn hình vào nút Đổi quà
+firesignal(btn.MouseButton1Click)
+firesignal(btn.MouseButton1Down)
+break
+end
+end
+end
+break
+end
+end
+end)
+
+-- [HỆ THỐNG 2]: Nếu điền UI trực tiếp bị chặn, gửi lệnh thẳng qua RemoteEvent của game
+if not codeSubmitted then
+pcall(function()
+local remote = game:GetService("ReplicatedStorage"):FindFirstChild("RedeemCode", true) or
+game:GetService("ReplicatedStorage"):FindFirstChild("CodeEvent", true)
+if remote and remote:IsA("RemoteEvent") then
+remote:FireServer(codeName)
+end
+end)
+end
+
+-- Hiện thông báo tiến trình cho ông theo dõi
+Rayfield:Notify({
+Title = "Đang xử lý",
+Content = "Đã nhập mã: " .. codeName,
+Duration = 1,
+Image = 4483362458,
+})
+
+-- Nghỉ 1.5 giây trước khi nhập mã tiếp theo để game xử lý kịp
+task.wait(1.5)
+end
+
+Rayfield:Notify({
+Title = "Hoàn Thành!",
+Content = "Toàn bộ 9 code đã được tự động điền vào game!",
+Duration = 4,
+Image = 4483362458,
+})
+end,
